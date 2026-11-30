@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aksu-study-app.wizzypeter2024.workers.dev/sitemap.xml
+Sitemap: https://wizzypeter2024-sys.github.io/Aksu-Study-App/sitemap.xml
