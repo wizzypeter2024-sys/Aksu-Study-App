@@ -13,9 +13,9 @@ module.exports = async function handler(req, res) {
   }
 
   const { action } = req.query;
-  const CK_USER_ID = process.env.CK_USER_ID || "";
-  const CK_API_KEY = process.env.CK_API_KEY || "";
-  const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || "";
+  const CK_USER_ID = (process.env.CK_USER_ID || "").trim();
+  const CK_API_KEY = (process.env.CK_API_KEY || "").trim();
+  const PAYSTACK_SECRET_KEY = (process.env.PAYSTACK_SECRET_KEY || "").trim();
 
   // 1. PRE-CHECK CLUBKONNECT BALANCE (?action=check-stock)
   if (req.method === "GET" && action === "check-stock") {
@@ -23,16 +23,19 @@ module.exports = async function handler(req, res) {
       const stockEndpoint =
         CK_HOST +
         "/APIWalletBalanceV1.asp?UserID=" +
-        CK_USER_ID +
+        encodeURIComponent(CK_USER_ID) +
         "&APIKey=" +
-        CK_API_KEY;
+        encodeURIComponent(CK_API_KEY);
       const ckRes = await fetch(stockEndpoint);
       const ckData = await ckRes.json();
-      const balance = parseFloat(ckData.balance || "0");
+
+      const rawBalance =
+        ckData.balance ?? ckData.BALANCE ?? ckData.wallet_balance ?? "0";
+      const balance = parseFloat(String(rawBalance).replace(/,/g, ""));
 
       return res.status(200).json({
-        available: balance >= 550,
-        balance: balance,
+        available: !Number.isNaN(balance) && balance >= 550,
+        balance: Number.isNaN(balance) ? 0 : balance,
       });
     } catch (err) {
       return res
@@ -45,7 +48,9 @@ module.exports = async function handler(req, res) {
   if (req.method === "GET" && action === "plans") {
     try {
       const plansEndpoint =
-        CK_HOST + "/APIDatabundlePlansV3.asp?UserID=" + CK_USER_ID;
+        CK_HOST +
+        "/APIDatabundlePlansV3.asp?UserID=" +
+        encodeURIComponent(CK_USER_ID);
       const ckRes = await fetch(plansEndpoint);
       const ckData = await ckRes.json();
 
@@ -72,7 +77,7 @@ module.exports = async function handler(req, res) {
           const products = group.PRODUCT || [];
           products.forEach((item) => {
             const basePrice = parseFloat(
-              item.PRODUCT_AMOUNT || item.AMOUNT || 0
+              String(item.PRODUCT_AMOUNT || item.AMOUNT || 0).replace(/,/g, "")
             );
             if (!basePrice) return;
 
@@ -140,32 +145,32 @@ module.exports = async function handler(req, res) {
         ckUrl =
           CK_HOST +
           "/APIAirtimeV1.asp?UserID=" +
-          CK_USER_ID +
+          encodeURIComponent(CK_USER_ID) +
           "&APIKey=" +
-          CK_API_KEY +
+          encodeURIComponent(CK_API_KEY) +
           "&MobileNetwork=" +
-          network +
+          encodeURIComponent(network) +
           "&Amount=" +
-          amount +
+          encodeURIComponent(amount) +
           "&MobileNumber=" +
-          phone +
+          encodeURIComponent(phone) +
           "&RequestID=" +
-          reference;
+          encodeURIComponent(reference);
       } else {
         ckUrl =
           CK_HOST +
           "/APIDatabundleV1.asp?UserID=" +
-          CK_USER_ID +
+          encodeURIComponent(CK_USER_ID) +
           "&APIKey=" +
-          CK_API_KEY +
+          encodeURIComponent(CK_API_KEY) +
           "&MobileNetwork=" +
-          network +
+          encodeURIComponent(network) +
           "&DataPlan=" +
-          plan +
+          encodeURIComponent(plan) +
           "&MobileNumber=" +
-          phone +
+          encodeURIComponent(phone) +
           "&RequestID=" +
-          reference;
+          encodeURIComponent(reference);
       }
 
       const vtuRes = await fetch(ckUrl);
