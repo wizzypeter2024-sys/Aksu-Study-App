@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buy Data - AKSU Study Companion</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    :root {
+      --bg-top: #e8f5ec;
+      --bg-bottom: #f4faf6;
+      --card-bg: #ffffff;
+      --field-bg: #f8faf9;
+      --border: #d8e5dd;
+      --text-main: #0f291e;
+      --text-muted: #5c7268;
+      --brand-green: #0b6b43;
+      --brand-green-dark: #085334;
+      --brand-tint: #eaf6ef;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      padding: 20px 16px 36px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--brand-green);
+      font-weight: 700;
+      font-size: 13px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-green);
+      background: var(--brand-tint);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill.warning {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--brand-green);
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 25px rgba(11, 107, 67, 0.06);
+    }
+
+    .step {
+      margin-bottom: 18px;
+    }
+
+    .step-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .network-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .net-btn {
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .net-btn.active {
+      border-color: var(--brand-green);
+      background: var(--brand-tint);
+      color: var(--brand-green);
+    }
+
+    .control {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--field-bg);
+      color: var(--text-main);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .control:focus {
+      border-color: var(--brand-green);
+      background: #ffffff;
+    }
+
+    select.control {
+      cursor: pointer;
+    }
+
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f6f3;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .total-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .total-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand-green);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand-green);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--brand-green-dark);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .policy-under-btn {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+
+    .policy-under-btn a {
+      color: var(--brand-green);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .feedback.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 30, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-card h2 {
+      font-size: 18px;
+      color: var(--brand-green);
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .modal-btn {
+      background: var(--brand-green);
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="top-nav">
+      <a href="index.html" class="home-link">← Study Companion</a>
+      <span id="stockStatus" class="status-pill">Checking stock...</span>
+    </div>
+
+    <div class="header">
+      <h1>AKSU Data Top-Up</h1>
+      <p>Instant campus data delivery • Powered by AKSU Study Companion</p>
+    </div>
+
+    <div class="card">
+      <div class="step">
+        <span class="step-label">1. Select Network</span>
+        <div class="network-row">
+          <button type="button" class="net-btn active" data-net="01">MTN</button>
+          <button type="button" class="net-btn" data-net="04">Airtel</button>
+          <button type="button" class="net-btn" data-net="02">Glo</button>
+          <button type="button" class="net-btn" data-net="03">9mobile</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <label for="bundleSelect" class="step-label">2. Choose Data Bundle</label>
+        <select id="bundleSelect" class="control">
+          <option value="">Loading live data bundles...</option>
+        </select>
+      </div>
+
+      <div class="step">
+        <label for="phoneInput" class="step-label">3. Recipient Phone Number</label>
+        <input
+          type="tel"
+          id="phoneInput"
+          class="control"
+          maxlength="11"
+          placeholder="e.g. 08012345678"
+          inputmode="numeric"
+        />
+      </div>
+
+      <div class="step">
+        <label for="emailInput" class="step-label">4. Email (for Paystack receipt)</label>
+        <input
+          type="email"
+          id="emailInput"
+          class="control"
+          placeholder="student@aksu.edu.ng"
+        />
+      </div>
+
+      <div class="total-box">
+        <span class="total-label">Total Payable</span>
+        <span id="totalPayable" class="total-amount">₦0</span>
+      </div>
+
+      <button type="button" id="payBtn" class="submit-btn" disabled>
+        Pay &amp; Deliver Data
+      </button>
+
+      <div class="policy-under-btn">
+        <a href="terms.html">Terms &amp; Refund Policy</a>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+
+    <div class="footer-note">
+      Keep this screen open until confirmation appears.<br />
+      Need help? Save your transaction reference.
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modalHeading">Processing Order...</h2>
+      <p id="modalBody">Please wait while we verify payment and deliver your data.</p>
+      <button type="button" id="modalClose" class="modal-btn" style="display:none;">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://aksu-vtu.vercel.app/api/index";
+    const PAYSTACK_PUBLIC_KEY = "pk_live_0ef75383bba6c266104eccb9e3b5e8d9e2673ad5";
+
+    const NET_PROFIT = 40;
+    const PAYSTACK_RATE = 0.015;
+
+    function calcSellingPrice(basePrice) {
+      const targetNet = Number(basePrice) + NET_PROFIT;
+      if (!Number.isFinite(targetNet) || targetNet <= NET_PROFIT) return 0;
+
+      // Under ₦2,500 (1.5% only)
+      const under2500 = Math.ceil(targetNet / (1 - PAYSTACK_RATE));
+      if (under2500 < 2500) return under2500;
+
+      // ₦2,500 and above (1.5% + ₦100)
+      const withFlatFee = Math.ceil((targetNet + 100) / (1 - PAYSTACK_RATE));
+      if (withFlatFee <= 126667) return withFlatFee;
+
+      // Paystack fee capped at ₦2,000
+      return Math.ceil(targetNet + 2000);
+    }
+
+    let plansByNetwork = { "01": [], "02": [], "03": [], "04": [] };
+    let activeNetwork = "01";
+    let stockReady = false;
+    let checkingStock = false;
+
+    const stockStatus = document.getElementById("stockStatus");
+    const bundleSelect = document.getElementById("bundleSelect");
+    const phoneInput = document.getElementById("phoneInput");
+    const emailInput = document.getElementById("emailInput");
+    const totalPayable = document.getElementById("totalPayable");
+    const payBtn = document.getElementById("payBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const resultModal = document.getElementById("resultModal");
+    const modalHeading = document.getElementById("modalHeading");
+    const modalBody = document.getElementById("modalBody");
+    const modalClose = document.getElementById("modalClose");
+
+    function showError(msg) {
+      feedbackBox.textContent = msg;
+      feedbackBox.className = "feedback error";
+    }
+
+    function clearError() {
+      feedbackBox.textContent = "";
+      feedbackBox.className = "feedback";
+    }
+
+    function openModal(title, message, canClose = false) {
+      modalHeading.textContent = title;
+      modalBody.textContent = message;
+      modalClose.style.display = canClose ? "inline-block" : "none";
+      resultModal.classList.add("show");
+    }
+
+    modalClose.addEventListener("click", () => {
+      resultModal.classList.remove("show");
+    });
+
+    function getSelectedBundle() {
+      const code = bundleSelect.value;
+      const list = plansByNetwork[activeNetwork] || [];
+      return list.find((p) => String(p.code) === String(code)) || null;
+    }
+
+    function refreshTotalAndButton() {
+      const selected = getSelectedBundle();
+      const phone = phoneInput.value.trim();
+
+      if (selected) {
+        const price = selected.price || calcSellingPrice(selected.basePrice);
+        totalPayable.textContent = `₦${price.toLocaleString()}`;
+      } else {
+        totalPayable.textContent = "₦0";
+      }
+
+      const validPhone = /^0\d{10}$/.test(phone);
+      payBtn.disabled = !(!checkingStock && stockReady && selected && validPhone);
+    }
+
+    async function loadStockForSelectedBundle() {
+      const selected = getSelectedBundle();
+      checkingStock = true;
+      stockStatus.textContent = "Checking stock...";
+      stockStatus.className = "status-pill";
+      refreshTotalAndButton();
+
+      try {
+        const params = new URLSearchParams({
+          action: "check-stock",
+          type: "data",
+          network: activeNetwork,
+        });
+        if (selected && selected.code) {
+          params.set("plan", selected.code);
+        }
+
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+        stockReady = Boolean(data.available);
+
+        if (stockReady) {
+          stockStatus.textContent = "Stock Ready";
+          stockStatus.className = "status-pill";
+        } else {
+          stockStatus.textContent = "Out of Stock";
+          stockStatus.className = "status-pill warning";
+        }
+      } catch (e) {
+        stockReady = false;
+        stockStatus.textContent = "Check Failed";
+        stockStatus.className = "status-pill warning";
+      } finally {
+        checkingStock = false;
+        refreshTotalAndButton();
+      }
+    }
+
+    function populateBundlesDropdown() {
+      const list = plansByNetwork[activeNetwork] || [];
+      bundleSelect.innerHTML = "";
+
+      if (!list.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "No data bundles available right now";
+        bundleSelect.appendChild(opt);
+        stockReady = false;
+        stockStatus.textContent = "No Plan";
+        stockStatus.className = "status-pill warning";
+        refreshTotalAndButton();
+        return;
+      }
+
+      list.forEach((item) => {
+        const price = item.price || calcSellingPrice(item.basePrice);
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = `${item.name} — ₦${price.toLocaleString()}`;
+        opt.dataset.price = price;
+        opt.dataset.name = item.name;
+        bundleSelect.appendChild(opt);
+      });
+
+      refreshTotalAndButton();
+      loadStockForSelectedBundle();
+    }
+
+    async function loadPlans() {
+      try {
+        const res = await fetch(`${API_URL}?action=plans`);
+        const data = await res.json();
+        if (data.success && data.plans) {
+          plansByNetwork = data.plans;
+          populateBundlesDropdown();
+        } else {
+          bundleSelect.innerHTML = `<option value="">Unable to load bundles</option>`;
+          stockReady = false;
+          refreshTotalAndButton();
+        }
+      } catch (e) {
+        bundleSelect.innerHTML = `<option value="">Network error loading bundles</option>`;
+        stockReady = false;
+        refreshTotalAndButton();
+      }
+    }
+
+    document.querySelectorAll(".net-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".net-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeNetwork = btn.dataset.net;
+        clearError();
+        populateBundlesDropdown();
+      });
+    });
+
+    bundleSelect.addEventListener("change", () => {
+      clearError();
+      refreshTotalAndButton();
+      loadStockForSelectedBundle();
+    });
+
+    phoneInput.addEventListener("input", () => {
+      phoneInput.value = phoneInput.value.replace(/\D/g, "");
+      clearError();
+      refreshTotalAndButton();
+    });
+
+    payBtn.addEventListener("click", async () => {
+      clearError();
+      const selected = getSelectedBundle();
+      const phone = phoneInput.value.trim();
+      const email = emailInput.value.trim();
+
+      if (!selected) {
+        showError("Please select a data bundle.");
+        return;
+      }
+      if (!/^0\d{10}$/.test(phone)) {
+        showError("Enter a valid 11-digit Nigerian phone number.");
+        return;
+      }
+      if (!email || !email.includes("@")) {
+        showError("Enter a valid email address for your Paystack receipt.");
+        return;
+      }
+
+      payBtn.disabled = true;
+      const originalBtnText = payBtn.textContent;
+      payBtn.textContent = "Checking Stock...";
+
+      try {
+        const prepRes = await fetch(`${API_URL}?action=prepare-checkout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "data",
+            network: activeNetwork,
+            plan: selected.code
+          })
+        });
+        const prepData = await prepRes.json();
+
+        if (!prepData.success) {
+          stockReady = false;
+          stockStatus.textContent = "Out of Stock";
+          stockStatus.className = "status-pill warning";
+          showError(
+            prepData.message ||
+              "This data bundle is currently out of stock. Choose another plan or try later."
+          );
+          payBtn.textContent = originalBtnText;
+          refreshTotalAndButton();
+          return;
+        }
+      } catch (err) {
+        showError("Unable to confirm stock right now. Please try again.");
+        payBtn.textContent = originalBtnText;
+        refreshTotalAndButton();
+        return;
+      }
+
+      payBtn.textContent = originalBtnText;
+      refreshTotalAndButton();
+
+      const price = selected.price || calcSellingPrice(selected.basePrice);
+      const reference = "AKSU_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: price * 100,
+        currency: "NGN",
+        ref: reference,
+        channels: ["card", "bank_transfer", "ussd"],
+        metadata: {
+          custom_fields: [
+            { display_name: "Phone Number", variable_name: "phone", value: phone },
+            { display_name: "Bundle", variable_name: "bundle", value: selected.name }
+          ]
+        },
+        callback: function (response) {
+          fulfillDataOrder(response.reference, selected, price, phone);
+        },
+        onClose: function () {
+          showError("Payment popup closed before completion.");
+        }
+      });
+
+      handler.openIframe();
+    });
+
+    async function fulfillDataOrder(reference, selected, price, phone) {
+      openModal(
+        "Delivering Data...",
+        "Payment received. Delivering your data bundle now. Please keep this screen open.",
+        false
+      );
+
+      try {
+        const res = await fetch(`${API_URL}?action=fulfill`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reference: reference,
+            type: "data",
+            network: activeNetwork,
+            plan: selected.code,
+            amount: price,
+            phone: phone
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          openModal(
+            "Data Delivered!",
+            `${selected.name} has been sent to ${phone}. Reference: ${reference}`,
+            true
+          );
+        } else if (data.refunded) {
+          openModal(
+            "Order Refunded",
+            data.message || `Delivery failed and an automatic refund was initiated. Ref: ${reference}`,
+            true
+          );
+        } else {
+          openModal(
+            "Check Order Status",
+            data.message || `Save your transaction reference: ${reference}`,
+            true
+          );
+        }
+      } catch (err) {
+        openModal(
+          "Connection Interrupted",
+          `Keep this reference safe and contact support: ${reference}`,
+          true
+        );
+      }
+    }
+
+    loadPlans();
+  </script>
+</body>
+</html>
